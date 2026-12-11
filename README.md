@@ -55,7 +55,7 @@ A drop of honey falls through a honeycomb, 8–16 rows, three risk levels. The p
 | Mines | 10⁹ rounds, all 24 chambers: 300 z-tests on P(m, k), 24 χ² of trap positions | PASS, max \|z\| = 2.92 |
 | Plinko | 10⁹ balls: 153 z-tests (bucket odds, RTP of all 27 tables, honey), χ² of all 65,536 16-row paths | PASS, max \|z\| = 2.36, paths p = 0.33 |
 
-Each simulator reproduces the Python reference exactly on test vectors. Exact values come from Python (rational arithmetic where it matters); pytest covers the identities, the feature prices, the provably fair code and the game servers (206 tests).
+Each simulator reproduces the Python reference exactly on test vectors. Exact values come from Python (rational arithmetic where it matters); pytest covers the identities, the feature prices, the provably fair code and the game servers (210 tests).
 
 ## 3. The operator's risk
 
@@ -84,7 +84,7 @@ common/stats.py            z-test and chi-square helpers
 web/                       the playable pages (GitHub Pages)
 ```
 
-The pages run the same Python engine in the browser through Pyodide, in a Web Worker: the rules, payouts and provably fair code are the tested ones, not a JavaScript copy. Each game has a "?" rules dialog built from the running configuration, and a statistics panel (session against the exact theory, provably fair verification, operator settings and the simulation results).
+The pages run the same Python engine in the browser through Pyodide, in a Web Worker: the rules, payouts and provably fair code are the tested ones, not a JavaScript copy. Each game has a calibration badge (exact checks of the running engine's paytable, the 10⁹-round lab result and live tests of your own session, in one dialog), a "?" rules dialog built from the running configuration, and a statistics panel (session against the exact theory, provably fair verification, operator settings and the simulation results).
 
 ## 5. Running and rebuilding
 

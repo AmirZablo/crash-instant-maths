@@ -1,6 +1,6 @@
 // Game rules: what a player needs to know, in one scrolling dialog (as in the slot).
 // Every number comes from the running engine's config and state.
-import { eur, mult } from "./panel.js?v=0.1.6";
+import { eur, mult } from "./panel.js?v=0.1.7";
 
 export function rulesHTML(A) {
   const c = A.config, s = A.state, j = c.journal, lad = A.ladder;

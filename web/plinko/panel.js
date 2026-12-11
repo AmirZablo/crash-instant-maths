@@ -1,5 +1,5 @@
 // The statistics panel: Play, Jars, Fair, Operator. Every figure comes from the engine.
-import { label } from "./scene.js?v=0.1.3";
+import { label } from "./scene.js?v=0.1.4";
 
 export const eur = (c, d = 2) => (c < 0 ? "−€" : "€") + (Math.abs(c) / 100).toLocaleString("en-GB", { minimumFractionDigits: d, maximumFractionDigits: d });
 export const mult = (m) => label(m) + "×";
@@ -131,7 +131,7 @@ export function renderOperator(A) {
   return `<h3>Settings</h3>
   <div class="settings">
     <label>RTP setting <select id="rtp">${c.versions.map((v) => `<option ${v === s.rtp ? "selected" : ""}>${v}</option>`).join("")}</select> %</label>
-    <label><input type="checkbox" id="jars-on" ${s.honey_on ? "checked" : ""}> Honey jars (paytables at ρ − ${c.honey.budget} point)</label>
+    <label><input type="checkbox" id="jars-on" ${s.honey_on ? "checked" : ""}> Honey jars (paytables at ρ − ${c.honey.budget} point; turning them off pays out their honey)</label>
   </div>
   <p class="note">Every one of the 27 tables returns its RTP exactly: Σ C(n, k)·m_k = p·2^n with multipliers in cents. They come
   from one published rule (see the Math Specification), not hand-tuning.</p>

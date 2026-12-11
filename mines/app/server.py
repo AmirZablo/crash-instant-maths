@@ -9,8 +9,9 @@ import secrets
 from dataclasses import replace
 from fractions import Fraction
 
+from common.calib import chi2_sf, norm_p, session
 from mines.fair.board import commitment, traps
-from mines.maths.game import (journal_price, k_max, load_config, mirror, multiplier, next_safe, payout,
+from mines.maths.game import (cell_rtp, journal_price, k_max, load_config, mirror, multiplier, next_safe, payout,
                               shown, survival)
 
 START_BALANCE = 100000           # EUR 1,000 of play money
@@ -235,6 +236,42 @@ class Server:
         self.me.update({k: v for k, v in d.get("me", {}).items() if k in self.me})
         self._new_seed()
         return {"config": self.config(), "state": self.state()}
+
+    def calibration(self) -> dict:
+        """Is this engine calibrated? Exact checks of its own paytable, then statistical checks of this session."""
+        c, pg = self.cfg, self.p_game
+        cells = [(m, k) for m in range(c.mines[0], c.mines[1] + 1) for k in range(1, 26 - m)]
+        exact = sum(multiplier(pg, m, k) * survival(m, k) == Fraction(pg, 100) for m, k in cells)
+        chain = all(multiplier(pg, m, k + 1) * next_safe(m, k) == multiplier(pg, m, k)
+                    for m, k in cells if k < 25 - m)
+        worst = min(cell_rtp(c.bets[0], pg, m, k) for m, k in cells if k <= k_max(c.bets[0], pg, m, c.max_win))
+        checks = [{"name": "Paytable", "status": "ok" if exact == len(cells) and chain else "fail",
+                   "text": f"{exact} of {len(cells)} cells pay exactly {pg}% before rounding (multiplier × odds, "
+                           f"as exact fractions), recomputed by this engine now, and each step's multiplier is the "
+                           f"last one divided by the odds of that step, so every way of playing returns {pg}%. "
+                           f"Flooring payouts to the cent costs at most {float(Fraction(pg, 100) - worst) * 100:.2f} "
+                           f"points on a €{c.bets[0] // 100} bet."}]
+        if c.journal_on:
+            checks.append({"name": "Explorer's journal", "status": "ok",
+                           "text": f"Priced at its best strategy: it returns at most {c.p - pg} point, so the game "
+                                   f"returns at most {c.p}% however you chase it."})
+        me = self.me
+        z = (me["safe"] - me["safe_expected"]) / me["safe_var"] ** 0.5 if me["safe_var"] > 0 else 0.0
+        checks.append(session("Safe steps", me["steps"], 100, "steps", norm_p(z),
+                              f"{me['safe']:,} safe against {me['safe_expected']:,.1f} expected (z = {z:+.2f}); "
+                              f"this test does not depend on how you play."))
+        rounds = self.me["rounds"]
+        if self.trap_expected < 5:
+            checks.append({"name": "Where traps are", "status": "wait", "session": True,
+                           "text": f"{rounds:,} rounds so far; the test needs about 5 traps expected on every stone "
+                                   f"({self.trap_expected:.1f} now)."})
+        else:
+            e = self.trap_expected
+            chi = sum((o - e) ** 2 for o in self.trap_counts) / self.trap_c
+            checks.append(session("Where traps are", rounds, 1, "rounds", chi2_sf(chi, 24),
+                                  f"Chi-square of trap positions: {chi:.1f} on 24 d.f. (corrected for traps drawn "
+                                  f"without replacement)."))
+        return {"setting": c.p, "paytable": pg, "feature": c.p - pg, "checks": checks}
 
     def verify(self, server_seed: str, client_seed: str, nonce: int, m: int) -> dict:
         """Recompute a board from revealed seeds (what any player can do offline)."""

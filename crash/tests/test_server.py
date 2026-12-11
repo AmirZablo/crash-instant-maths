@@ -180,3 +180,16 @@ def test_medals_only_for_your_own_cash_out():
     run = find_game(s, lambda M: M >= 1000, bet=100, auto=1000)
     s.auto_exit()
     assert "past:1000" in s.crash()["medals"]
+
+
+def test_calibration_checks_the_law_and_the_session():
+    s = Server(seed=SEED, chain_length=400, crowd=50, crowd_seed=1, raw_config=RAW)
+    cal = s.calibration()
+    st = {c["name"]: c["status"] for c in cal["checks"]}
+    assert st["Crash-point law"] == st["Training block"] == "ok" and cal["paytable"] == 96
+    assert st["Instant busts"] == st["Crash points"] == "wait"
+    for _ in range(250):
+        play(s)
+        s.crash()
+    st = {c["name"]: c["status"] for c in s.calibration()["checks"]}
+    assert st["Instant busts"] in ("ok", "warn") and st["Crash points"] in ("ok", "warn")

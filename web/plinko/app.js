@@ -3,12 +3,13 @@
 // Every ball is settled by the engine the moment it is dropped (its path is fixed by the seeds);
 // the page shows the balance and the jars as they were after the last ball that has LANDED, so
 // several balls can be in the air at once without spoiling their outcome.
-import { Scene } from "./scene.js?v=0.1.3";
-import { sound } from "./sound.js?v=0.1.3";
-import { eur, mult, pct, odds, JAR, renderPlay, renderJars, renderFair, renderOperator } from "./panel.js?v=0.1.3";
-import { rulesHTML } from "./rules.js?v=0.1.3";
+import { calibrator } from "../calibration.js?v=0.1.4";
+import { Scene } from "./scene.js?v=0.1.4";
+import { sound } from "./sound.js?v=0.1.4";
+import { eur, mult, pct, odds, JAR, renderPlay, renderJars, renderFair, renderOperator } from "./panel.js?v=0.1.4";
+import { rulesHTML } from "./rules.js?v=0.1.4";
 
-const VERSION = "0.1.3";                       // bump to refresh cached workers
+const VERSION = "0.1.4";                       // bump to refresh cached workers
 const SAVE = "hp-save", PREFS = "hp-prefs";
 const worker = new Worker("worker.js?v=" + VERSION);
 const $ = (id) => document.getElementById(id);
@@ -242,6 +243,8 @@ function wire() {
         A.config = out.config; A.state = out.state; A.view = snapshot(out.state);
         if (A.bet > A.table.max_bet) A.bet = A.table.max_bet;
         setBoard(); save(); render();
+        const paid = Object.values(out.paid_out || {}).reduce((a, b) => a + b, 0);
+        if (paid) toast(`Jars turned off: their honey, ${eur(paid)}, has been paid to you.`, "");
       }
     } catch (err) { toast(err.message, "warn"); render(); }
   });
@@ -326,5 +329,17 @@ function showRules() {
   document.addEventListener("keydown", esc);
 }
 document.getElementById("rules").onclick = showRules;
+
+// ---------------------------------------------------------------- calibration badge
+const big = (n) => (n === 1e9 ? "10⁹" : n.toLocaleString("en-GB"));
+const updateCalib = calibrator($("calib"), () => rpc("calibration"), () => {
+  const l = A.lab;
+  if (!l) return { name: "C++ simulation", status: "wait", text: "The simulation report is not bundled." };
+  return { name: `${big(l.balls)} balls`, status: l.verdict === "PASS" ? "ok" : "fail",
+    text: `The real pipeline (seeds, HMAC-SHA256, path bits) against the exact law: ${l.z_tests} z-tests (every bucket's odds, ` +
+      `the RTP of all 27 tables, the honey), max |z| = ${l.max_abs_z.toFixed(2)}; bucket chi-square p from ` +
+      `${Math.min(...l.bucket_p).toFixed(3)} to ${Math.max(...l.bucket_p).toFixed(3)}; all 65,536 paths at 16 rows, p = ${l.paths_p.toFixed(3)}. ${l.verdict}.` };
+});
+setInterval(() => { if (A.config && $("overlay").hidden && !scene.airborne) updateCalib().catch(() => {}); }, 3000);
 
 boot();

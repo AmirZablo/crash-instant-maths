@@ -112,3 +112,17 @@ def test_trap_position_statistic_is_chi_square_24():
         e, c = s.trap_expected, s.trap_c                 # expected count per stone, variance scale
         vals.append(sum((o - e) ** 2 for o in s.trap_counts) / c)
     assert 20 < statistics.mean(vals) < 28
+
+
+def test_calibration_checks_every_cell_exactly():
+    s = Server(seed="t")
+    st = {c["name"]: c["status"] for c in s.calibration()["checks"]}
+    assert st["Paytable"] == "ok" and st["Safe steps"] == st["Where traps are"] == "wait"
+    for _ in range(150):
+        s.start(100, 5)
+        while s.round:
+            s.step(s.random_stone())
+            if s.round and s.round["k"] >= 2:
+                s.cashout()
+    st = {c["name"]: c["status"] for c in s.calibration()["checks"]}
+    assert st["Safe steps"] in ("ok", "warn") and st["Where traps are"] in ("ok", "warn")

@@ -118,6 +118,7 @@ const COMMANDS = {
   set_streak: (on) => pyCall("set_streak", on),
   topup: () => pyCall("topup"),
   audit: () => pyCall("audit"),
+  calibration: () => pyCall("calibration"),
   verify: (game) => pyCall("verify", game),
   went_on: (t, k) => pyCall("went_on", t, k),
   exact: (targets) => pyCall("exact", JSON.stringify(targets)),

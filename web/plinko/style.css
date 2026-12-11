@@ -190,3 +190,19 @@ th { color: var(--muted); font-weight: 600; font-size: 12px; }
 .rules-table { width: auto; min-width: 60%; margin: 6px 0 10px; }
 .rules-table td:nth-child(n+2), .rules-table th:nth-child(n+2) { text-align: right; }
 .modal.rules .row { position: sticky; bottom: -20px; background: var(--navy); padding: 10px 0 4px; }
+
+/* ---------- calibration badge and dialog */
+.calib-btn { position: absolute; top: 8px; right: 84px; height: 30px; padding: 0 11px; border-radius: 15px; background: none;
+  border: 1px solid var(--line); color: var(--muted); font-size: 13px; font-weight: 700; cursor: pointer; white-space: nowrap; }
+.calib-btn.ok { color: var(--pos); border-color: var(--pos); }
+.calib-btn.warn { color: #f0b040; border-color: #f0b040; }
+.calib-btn.fail { color: var(--neg); border-color: var(--neg); }
+.modal.calib h3 { margin: 14px 0 4px; font-size: 14px; }
+.modal.calib h3 small { color: var(--muted); font-weight: 400; }
+.check { display: flex; gap: 10px; align-items: flex-start; margin: 6px 0; }
+.check .mark { flex: none; width: 22px; height: 22px; border-radius: 50%; border: 1px solid currentColor; text-align: center;
+  line-height: 20px; font-weight: 700; font-size: 13px; }
+.check p { margin: 2px 0 0; font-size: 13px; color: var(--muted); }
+.check.ok .mark { color: var(--pos); } .check.wait .mark { color: var(--muted); }
+.check.warn .mark { color: #f0b040; } .check.fail .mark { color: var(--neg); }
+@media (max-width: 640px) { .calib-btn { top: 44px; right: 0; } }

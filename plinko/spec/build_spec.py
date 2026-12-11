@@ -68,7 +68,7 @@ def build() -> str:
       f"jar of its bucket: Royal jelly (buckets landing less than {float(cfg.royal_below):.0%} of the time), Gold (less "
       f"than {float(cfg.gold_below):.0%}) or Wildflower (the rest). A jar is full when its honey reaches "
       f"{cfg.fill_units} bets' worth (the sum of the h added); a full jar pays all its honey and starts again "
-      "empty (§7.3). Jars are kept between sessions.")
+      "empty (§7.3). Jars are kept between sessions; turning them off pays out the honey they hold, in whole cents.")
     w("- **After the ball** the server seed is revealed so the path can be verified (§3). The animation follows the "
       "path drawn before the drop.")
     w("- **Disconnection.** A ball already dropped has a fixed path: it is settled and paid as if watched.\n")

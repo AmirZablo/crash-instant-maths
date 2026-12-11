@@ -1,12 +1,13 @@
 // Marathon Crash: the page. The worker is the server (Python engine, clock, secret crash point);
 // this file draws the race, sends bets and cash-outs, and renders the statistics panel.
+import { calibrator } from "../calibration.js?v=0.1.10";
 import { RunnerScene, CourseBar, STAGE_STYLE, stageIndex } from "./scene.js";
 import { sound } from "./sound.js";
 import { renderYou, renderOperator, renderAudit, renderFair, renderLab, eur, dist, mult } from "./panel.js";
 import { rulesHTML } from "./rules.js";
 
 const $ = (id) => document.getElementById(id);
-const VERSION = "0.1.9";                       // bump to refresh cached workers
+const VERSION = "0.1.10";                       // bump to refresh cached workers
 const worker = new Worker("worker.js?v=" + VERSION);
 let seq = 0;
 const pending = new Map();
@@ -415,3 +416,16 @@ function showRules() {
   document.addEventListener("keydown", esc);
 }
 document.getElementById("rules").onclick = showRules;
+
+// ---------------------------------------------------------------- calibration badge
+const big = (n) => (n === 1e9 ? "10⁹" : n.toLocaleString("en-GB"));
+const updateCalib = calibrator($("calib"), () => rpc("calibration"), (cal) => {
+  const runs = A.lab || [], r = runs.find((x) => x.source === "chain" && x.rtp === cal.paytable);
+  if (!r) return { name: "C++ simulation", status: "wait", text: "The simulation report is not bundled." };
+  const pass = runs.filter((x) => x.verdict === "PASS").length;
+  return { name: `${big(r.rounds)} rounds at ${r.rtp}%`, status: pass === runs.length ? "ok" : "fail",
+    text: `The real pipeline (SHA-256 hash chain, HMAC, the crash-point formula) against the exact law: max |z| = ` +
+      `${r.max_abs_z.toFixed(2)}, chi-square p = ${r.chi2_p.toFixed(3)}, ${r.verdict}. ${pass} of ${runs.length} runs pass ` +
+      `(every RTP version and a PCG64 control).` };
+});
+setInterval(() => { if (A.config && $("overlay").hidden) updateCalib().catch(() => {}); }, 3000);

@@ -1,10 +1,11 @@
 // Relic Mines: the page. The game runs in the worker (Python engine); this file draws and asks.
-import { Scene } from "./scene.js?v=0.1.6";
-import { sound } from "./sound.js?v=0.1.6";
-import { eur, mult, pct, renderPlay, renderJournal, renderFair, renderOperator } from "./panel.js?v=0.1.6";
-import { rulesHTML } from "./rules.js?v=0.1.6";
+import { calibrator } from "../calibration.js?v=0.1.7";
+import { Scene } from "./scene.js?v=0.1.7";
+import { sound } from "./sound.js?v=0.1.7";
+import { eur, mult, pct, renderPlay, renderJournal, renderFair, renderOperator } from "./panel.js?v=0.1.7";
+import { rulesHTML } from "./rules.js?v=0.1.7";
 
-const VERSION = "0.1.6";                       // bump to refresh cached workers
+const VERSION = "0.1.7";                       // bump to refresh cached workers
 const SAVE = "rm-save";
 const worker = new Worker("worker.js?v=" + VERSION);
 const $ = (id) => document.getElementById(id);
@@ -339,5 +340,17 @@ function showRules() {
   document.addEventListener("keydown", esc);
 }
 document.getElementById("rules").onclick = showRules;
+
+// ---------------------------------------------------------------- calibration badge
+const big = (n) => (n === 1e9 ? "10⁹" : n.toLocaleString("en-GB"));
+const updateCalib = calibrator($("calib"), () => rpc("calibration"), () => {
+  const l = A.lab;
+  if (!l) return { name: "C++ simulation", status: "wait", text: "The simulation report is not bundled." };
+  return { name: `${big(l.rounds)} rounds`, status: l.verdict === "PASS" ? "ok" : "fail",
+    text: `The real pipeline (seeds, HMAC-SHA256, exact draw, shuffle) against the exact law: ${l.z_tests} z-tests, one per ` +
+      `paytable cell, max |z| = ${l.max_abs_z.toFixed(2)}; 24 chi-square tests of trap positions, p from ` +
+      `${Math.min(...l.chi2_p).toFixed(3)} to ${Math.max(...l.chi2_p).toFixed(3)}. ${l.verdict}.` };
+});
+setInterval(() => { if (A.config && $("overlay").hidden) updateCalib().catch(() => {}); }, 3000);
 
 boot();

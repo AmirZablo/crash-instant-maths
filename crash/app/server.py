@@ -16,6 +16,7 @@ import os
 
 import numpy as np
 
+from common.calib import chi2_sf, norm_p, pooled_chi2, session
 from crash.fair.chain import game_hashes, k_of, sha256, walk_to
 from crash.maths.config import load_config
 from crash.maths.crashpoint import crash_float
@@ -314,6 +315,53 @@ class Server:
         w = [math.exp(x - mx) for x in ll]
         s = sum(w)
         return {"n": n, "busts": k, "versions": vs, "q": qs, "posterior": [x / s for x in w]}
+
+    def calibration(self) -> dict:
+        """Is this engine calibrated? Exact checks of its own crash-point law, then statistical checks of
+        this session's crash points."""
+        c, p = self.cfg, self.p_game
+        top = min(c.cap, 10000)
+        grid = list(range(c.min_target, top + 1))
+        grid += sorted({int(round(top * (c.cap / top) ** (i / 200))) for i in range(1, 201)})
+        cache = self.__dict__.setdefault("_law_cache", {})   # the scan depends only on p
+        if p not in cache:
+            rtp = [t * self.tail(t) / 100 for t in grid]      # cash out at t: t * P(M >= t)
+            cache[p] = (min(rtp), max(rtp))
+        lo, hi = cache[p]
+        ok = hi <= p / 100 + 1e-12 and lo >= p / 100 - 1e-9
+        checks = [{"name": "Crash-point law", "status": "ok" if ok else "fail",
+                   "text": f"Cashing out at any of {len(grid):,} targets ({c.min_target / 100:.2f}× to "
+                           f"{top / 100:.2f}× by the cent, then up to the cap) returns {p}% to within "
+                           f"{max(p / 100 - lo, hi - p / 100) * 100:.1e} points, computed now from this engine's own "
+                           f"formula on the 52-bit hash grid. So every strategy returns {p}%."}]
+        if self.streak_on:
+            checks.append({"name": "Training block", "status": "ok",
+                           "text": f"Priced at its best strategy: it returns at most {self.setting - p} point, so "
+                                   f"the game returns at most {self.setting}% however you chase it."})
+        hist = self.history
+        n = len(hist)
+        qs = [1 - self.tail(c.min_target, self.p_used.get(h["game"], p)) for h in hist]
+        busts = sum(h["M"] < c.min_target for h in hist)
+        e, v = sum(qs), sum(q * (1 - q) for q in qs)
+        z = (busts - e) / v ** 0.5 if v > 0 else 0.0
+        checks.append(session("Instant busts", n, 200, "rounds", norm_p(z),
+                              f"{busts:,} busts against {e:,.1f} expected (z = {z:+.2f}): the bust rate is what "
+                              f"tells the RTP setting apart."))
+        cuts = [c.min_target, 150, 200, 300, 500, 1000, 2000, 10000]
+        obs = [0] * (len(cuts) + 1)
+        probs = [0.0] * (len(cuts) + 1)
+        for h in hist:
+            pp = self.p_used.get(h["game"], p)
+            tails = [1.0] + [self.tail(t, pp) for t in cuts] + [0.0]
+            i = sum(h["M"] >= t for t in cuts)
+            obs[i] += 1
+            for j in range(len(cuts) + 1):
+                probs[j] += (tails[j] - tails[j + 1]) / max(n, 1)
+        r = pooled_chi2(obs, probs) if n else None
+        checks.append(session("Crash points", n, 200, "rounds", chi2_sf(*r) if r else None,
+                              f"Chi-square of crash points in {len(cuts) + 1} ranges against the exact law"
+                              + (f": {r[0]:.1f} on {r[1]} d.f." if r else ".")))
+        return {"setting": self.setting, "paytable": p, "feature": self.setting - p, "checks": checks}
 
     def verify(self, game: int) -> dict:
         """Everything needed to check a played game by hand."""

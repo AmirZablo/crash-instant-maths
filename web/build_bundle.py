@@ -9,7 +9,7 @@ import json
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-FILES = ["crash/__init__.py", "crash/maths/__init__.py", "crash/maths/config.py", "crash/maths/crashpoint.py",
+FILES = ["common/__init__.py", "common/calib.py", "crash/__init__.py", "crash/maths/__init__.py", "crash/maths/config.py", "crash/maths/crashpoint.py",
          "crash/maths/distribution.py", "crash/maths/population.py", "crash/fair/__init__.py",
          "crash/fair/chain.py", "crash/app/__init__.py", "crash/app/server.py", "crash/config/crash.json"]
 
@@ -29,7 +29,7 @@ def lab():
     return out
 
 
-MINES_FILES = ["mines/__init__.py", "mines/maths/__init__.py", "mines/maths/game.py", "mines/fair/__init__.py",
+MINES_FILES = ["common/__init__.py", "common/calib.py", "mines/__init__.py", "mines/maths/__init__.py", "mines/maths/game.py", "mines/fair/__init__.py",
                "mines/fair/board.py", "mines/app/__init__.py", "mines/app/server.py", "mines/config/mines.json"]
 
 
@@ -51,7 +51,7 @@ def mines_extra():
     return {"lab": lab, "exposure": ex, "crash_bankroll": crash_bank}
 
 
-PLINKO_FILES = ["plinko/__init__.py", "plinko/maths/__init__.py", "plinko/maths/game.py", "plinko/fair/__init__.py",
+PLINKO_FILES = ["common/__init__.py", "common/calib.py", "plinko/__init__.py", "plinko/maths/__init__.py", "plinko/maths/game.py", "plinko/fair/__init__.py",
                 "plinko/fair/path.py", "plinko/app/__init__.py", "plinko/app/server.py", "plinko/config/plinko.json"]
 
 

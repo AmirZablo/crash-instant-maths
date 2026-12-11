@@ -8,12 +8,14 @@ when the ball is settled.
 from __future__ import annotations
 
 import secrets
+from math import comb, erfc, sqrt
 from dataclasses import replace
 from fractions import Fraction
 
+from common.calib import chi2_sf, pooled_chi2, session
 from plinko.fair.path import commitment, path
-from plinko.maths.game import (JARS, RISKS, build_table, honey_rates, jar_of, load_config, max_bet, prob,
-                               stats)
+from plinko.maths.game import (JARS, RISKS, build_table, honey_rates, honey_value, jar_of, load_config, max_bet,
+                               prob, stats)
 
 START_BALANCE = 100000           # EUR 1,000 of play money
 TOPUP = 100000
@@ -75,8 +77,21 @@ class Server:
         return {"config": self.config(), "state": self.state()}
 
     def set_jars(self, on: bool) -> dict:
+        """Turning the jars off pays out the honey they hold (whole cents; a fraction of a cent stays),
+        so no honey the player has paid for through the lower paytable is left behind."""
+        paid = {}
+        if self.cfg.honey_on and not on:
+            for j, jar in self.jars.items():
+                cents = int(jar["honey"])
+                jar["honey"] -= cents
+                jar["units"] = Fraction(0)
+                if cents:
+                    paid[j] = cents
+                    self.balance += cents
+                    self.me["honey_paid"] += cents
+                    self.op["payout"] += cents
         self.cfg = replace(self.cfg, honey_on=bool(on))
-        return {"config": self.config(), "state": self.state()}
+        return {"config": self.config(), "state": self.state(), "paid_out": paid}
 
     def set_client_seed(self, s: str) -> dict:
         s = str(s).strip()
@@ -174,6 +189,39 @@ class Server:
         self.me["fills"].update({j: int(n) for j, n in me.get("fills", {}).items() if j in JARS})
         self._new_seed()
         return {"config": self.config(), "state": self.state()}
+
+    def calibration(self) -> dict:
+        """Is this engine calibrated? Exact checks of its own tables, then statistical checks of this session."""
+        c = self.cfg
+        rows = range(c.rows[0], c.rows[1] + 1)
+        ts = {(n, r): self._table(n, r) for n in rows for r in RISKS}
+        exact = sum(sum(comb(n, k) * m for k, m in enumerate(t))
+                    == c.p_game * 2 ** n for (n, r), t in ts.items())
+        capped = all(max_bet(c, t) * max(t) // 100 <= c.max_win for t in ts.values())
+        checks = [{"name": "Paytables", "status": "ok" if exact == len(ts) and capped else "fail",
+                   "text": f"{exact} of {len(ts)} tables return exactly {c.p_game}% (Σ C(n, k)·m_k = "
+                           f"{c.p_game}·2ⁿ, in integer cents), recomputed by this engine now; every allowed bet "
+                           f"keeps the top payout under the max win."}]
+        if c.honey_on:
+            ok = all(honey_value(c, n) == Fraction(c.honey_budget, 100) for n in rows)
+            checks.append({"name": "Honey jars", "status": "ok" if ok else "fail",
+                           "text": f"Expected honey per ball is exactly {c.honey_budget}% of the bet at all "
+                                   f"{len(rows)} row counts, so the game returns {c.p}% whatever you play."})
+        me = self.me
+        z = (me["paid"] - me["expected"]) / me["var"] ** 0.5 if me["var"] > 0 else 0.0
+        checks.append(session("Your payouts", me["balls"], 100, "balls", 0.5 * erfc(-z / sqrt(2)),
+                              f"Paid €{me['paid'] / 100:,.2f} against €{me['expected'] / 100:,.2f} expected "
+                              f"(z = {z:+.2f}; flagged only if you were paid unusually little)."))
+        stat, dof, n = 0.0, 0, 0
+        for nr, counts in self.buckets.items():
+            r = pooled_chi2(counts, [float(prob(int(nr), k)) for k in range(int(nr) + 1)])
+            n += sum(counts)
+            if r:
+                stat, dof = stat + r[0], dof + r[1]
+        checks.append(session("Where balls land", n, 100, "balls", chi2_sf(stat, dof) if dof else None,
+                              f"Chi-square of the buckets against C(n, k)/2ⁿ: {stat:.1f} on {dof} d.f."))
+        return {"setting": c.p, "paytable": c.p_game, "feature": c.honey_budget if c.honey_on else 0,
+                "checks": checks}
 
     def verify(self, server_seed: str, client_seed: str, nonce: int, rows: int) -> dict:
         """Recompute a path from revealed seeds (what any player can do offline)."""

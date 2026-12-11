@@ -10,7 +10,7 @@ Audience: developers implementing the game server and client, and the test lab r
 - **A ball.** The player chooses a bet (€1, €2, €5, €10, €20, €50, €100), a number of rows n (8–16) and a risk level (low, medium, high), then presses Drop. The ball lands in bucket k (0 to n, left to right) and pays bet × m_k, where m_k is the table's multiplier (§4).
 - **Several balls.** Drop may be pressed again while earlier balls are still falling; each press is its own bet with its own nonce, settled when it lands. There is no auto-drop.
 - **Max win W = €25,000 per ball.** Each table allows only the ladder bets whose top payout fits under W (§5.2). Payouts are never cut.
-- **Honey jars (on by default; the operator can turn them off).** Every ball adds honey, bet × h_k, to the jar of its bucket: Royal jelly (buckets landing less than 1% of the time), Gold (less than 10%) or Wildflower (the rest). A jar is full when its honey reaches 5 bets' worth (the sum of the h added); a full jar pays all its honey and starts again empty (§7.3). Jars are kept between sessions.
+- **Honey jars (on by default; the operator can turn them off).** Every ball adds honey, bet × h_k, to the jar of its bucket: Royal jelly (buckets landing less than 1% of the time), Gold (less than 10%) or Wildflower (the rest). A jar is full when its honey reaches 5 bets' worth (the sum of the h added); a full jar pays all its honey and starts again empty (§7.3). Jars are kept between sessions; turning them off pays out the honey they hold, in whole cents.
 - **After the ball** the server seed is revealed so the path can be verified (§3). The animation follows the path drawn before the drop.
 - **Disconnection.** A ball already dropped has a fixed path: it is settled and paid as if watched.
 

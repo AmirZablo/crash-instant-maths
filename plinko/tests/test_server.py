@@ -72,3 +72,28 @@ def test_settings():
     assert rec["jar"] is None and rec["fill"] is None
     with pytest.raises(ValueError):
         s.set_client_seed("a:b")
+
+
+def test_turning_the_jars_off_pays_out_their_honey():
+    s = Server(seed="t")
+    for _ in range(60):
+        s.drop(1000, 16, "high")
+    held = {j: int(v["honey"]) for j, v in s.jars.items()}
+    b, paid0 = s.balance, s.me["honey_paid"]
+    out = s.set_jars(False)
+    assert out["paid_out"] == {j: c for j, c in held.items() if c}
+    assert s.balance - b == s.me["honey_paid"] - paid0 == sum(held.values())
+    assert all(v["units"] == 0 and 0 <= v["honey"] < 1 for v in s.jars.values())   # only a fraction of a cent stays
+    assert s.set_jars(False)["paid_out"] == {}                                      # nothing paid twice
+
+
+def test_calibration_checks_the_tables_exactly_and_waits_for_play():
+    s = Server(seed="t")
+    cal = s.calibration()
+    st = {c["name"]: c["status"] for c in cal["checks"]}
+    assert st["Paytables"] == st["Honey jars"] == "ok" and cal["paytable"] == CFG.p_game
+    assert st["Your payouts"] == st["Where balls land"] == "wait"
+    for _ in range(200):
+        s.drop(100, 12, "low")
+    st = {c["name"]: c["status"] for c in s.calibration()["checks"]}
+    assert st["Your payouts"] in ("ok", "warn") and st["Where balls land"] in ("ok", "warn")
