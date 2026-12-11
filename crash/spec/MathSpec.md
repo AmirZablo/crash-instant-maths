@@ -153,8 +153,9 @@ One-year simulations (C++ `exposure_sim`):
 
 | Players/round | Simulated years | P(losing day) | P(losing week) | Daily ES 99.9% | 1% ruin within a year at |
 |---|---|---|---|---|---|
-| 500 | 96 | 12.8% | 0.20% | €863,120 | €608,406 |
-| 5,000 | 24 | 11.5% | 0.00% | €7,148,345 | – |
+| 50 | 400 | 12.5% | 0.18% | €138,059 | €86,901 |
+| 500 | 96 | 7.5% | 0.00% | €736,250 | €454,136 |
+| 5,000 | 24 | 6.0% | 0.00% | €5,282,570 | – |
 
 ### 9.3 Round limit R: the R calculator
 

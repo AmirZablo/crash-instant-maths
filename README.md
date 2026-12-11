@@ -2,7 +2,7 @@
 
 Three instant games, each with its mathematics computed exactly, verified against a C++ simulation of the real provably fair pipeline (10⁹ rounds per game), written up as a Math Specification a developer can implement from, and playable in the browser with live statistics beside the game. Play money only.
 
-**[Play in the browser](https://amirzablo.github.io/crash-instant-maths/)** · Design notes (PDF): [Crash](crash/spec/guide/design_notes.pdf) · [Mines](mines/spec/guide/design_notes.pdf) · Math Specifications: [Crash](crash/spec/MathSpec.md) · [Mines](mines/spec/MathSpec.md) · [Plinko](plinko/spec/MathSpec.md)
+**[Play in the browser](https://amirzablo.github.io/crash-instant-maths/)** · Design notes (PDF): [Crash](crash/spec/guide/design_notes.pdf) · [Mines](mines/spec/guide/design_notes.pdf) · [Plinko](plinko/spec/guide/design_notes.pdf) · Math Specifications: [Crash](crash/spec/MathSpec.md) · [Mines](mines/spec/MathSpec.md) · [Plinko](plinko/spec/MathSpec.md)
 
 A companion to the slot project [Schrödinger's Cat](https://github.com/AmirZablo/schrodingers-cat-slot).
 
