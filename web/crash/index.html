@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Marathon Crash</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@400;600;800&family=Barlow:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css?v=0.1.9">
+</head>
+<body>
+
+<div id="loading" class="loading">
+  <div class="loading-box">
+    <div class="loading-title">Marathon Crash</div>
+    <div class="loading-run">🏃</div>
+    <div id="loading-msg">Loading Python in your browser…<br><small>First visit downloads about 10 MB.</small></div>
+  </div>
+</div>
+
+<main class="layout">
+  <section class="game" aria-label="Crash game">
+    <header class="marquee">
+      <a href="../" class="home" title="All games">◂</a>
+      <h1>Marathon Crash</h1>
+      <button id="rules" class="icon rules-btn" aria-label="How to play" title="How to play">?</button>
+      <button id="mute" class="icon" aria-label="Mute sound">🔊</button>
+      <div class="sub">an unfit runner · a marathon · the distance is your multiplier · finish 42,195 m</div>
+    </header>
+
+    <div class="stage">
+      <canvas id="scene" aria-hidden="true"></canvas>
+      <div class="big-wrap"><div id="big" class="big">1.00 m</div><div id="big-x" class="big-x">1.00×</div></div>
+      <div id="countdown" class="countdown" hidden></div>
+      <div id="crash-msg" class="crash-msg" hidden></div>
+      <div id="stage-banner" class="stage-banner"></div>
+      <div id="celebrate" class="celebrate"></div>
+      <div id="confetti" class="confetti"></div>
+      <ul id="feed" class="feed" title="Simulated crowd"></ul>
+      <span class="sim-tag">crowd: simulated</span>
+    </div>
+
+    <div id="course" class="course" aria-label="Course on a log scale"></div>
+    <div id="history" class="history" title="Recent crash points: click to verify"></div>
+
+    <div class="console">
+      <div class="readouts">
+        <div class="readout"><label>Balance</label><output id="balance">—</output></div>
+        <div class="readout"><label>Net</label><output id="net">—</output></div>
+      </div>
+      <div class="betbox">
+        <div id="bets" class="bets"></div>
+        <div class="auto">
+          <label><input type="checkbox" id="auto-on"> Auto cash-out at</label>
+          <input id="auto-x" type="number" min="1.01" step="0.01" inputmode="decimal"> m
+          <small id="limit"></small>
+        </div>
+      </div>
+      <button id="action" class="action" disabled>…</button>
+    </div>
+
+    <div class="players">
+      <div class="players-head" id="players-head"></div>
+      <div class="players-body"><table id="players"></table></div>
+    </div>
+
+    <footer class="session">
+      <span>Time <b id="clock">0:00</b></span>
+      <label class="skip" title="Demo only: start the run as soon as you bet"><input type="checkbox" id="skip"> skip betting window (demo)</label>
+      <button id="topup" class="link">Top up +€1,000</button>
+      <button id="reset" class="link">Reset session</button>
+      <div class="legal">Play money only. RTP <span id="legal-rtp">97%</span>. One bet per round. A maths portfolio piece; no real-money gambling.</div>
+    </footer>
+  </section>
+
+  <aside class="stats" aria-label="Statistics">
+    <div class="tabs" id="tabs" role="tablist">
+      <button data-tab="you" role="tab">You</button>
+      <button data-tab="operator" role="tab">Operator</button>
+      <button data-tab="audit" role="tab">Audit</button>
+      <button data-tab="fair" role="tab">Fair</button>
+      <button data-tab="lab" role="tab">Lab</button>
+    </div>
+    <div id="panel" class="panel"></div>
+  </aside>
+</main>
+
+<div id="toasts" class="toasts" aria-live="polite"></div>
+<div class="overlay" id="overlay" hidden><div class="modal" id="modal" role="dialog" aria-modal="true"></div></div>
+
+<script type="module" src="app.js?v=0.1.9"></script>
+</body>
+</html>

@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Relic Mines</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@400;600;800&family=Barlow:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css?v=0.1.7">
+</head>
+<body>
+
+<div id="loading" class="loading">
+  <div class="loading-box">
+    <div class="loading-title">Relic Mines</div>
+    <div class="loading-sub">The 24th Chamber</div>
+    <div class="loading-run">🔦</div>
+    <div id="loading-msg">Loading Python in your browser…<br><small>First visit downloads about 8 MB.</small></div>
+  </div>
+</div>
+
+<main class="layout">
+  <section class="game" aria-label="Mines game">
+    <header class="marquee">
+      <a href="../" class="home" title="All games">◂</a>
+      <h1>Relic Mines</h1>
+      <button id="rules" class="icon rules-btn" aria-label="How to play" title="How to play">?</button>
+      <button id="mute" class="icon" aria-label="Mute sound">🔊</button>
+      <div class="sub">the 24th chamber · 25 stones · the deeper the chamber, the more traps · the relic waits at the bottom</div>
+    </header>
+
+    <div class="stage">
+      <div class="cave">
+        <canvas id="scene" aria-label="The floor: click a stone to step on it"></canvas>
+        <div id="confetti" class="confetti"></div>
+        <div id="result" class="result" aria-live="polite"><div class="r-title"></div><div class="r-amount"></div><div class="r-sub"></div></div>
+      </div>
+    </div>
+
+    <div class="depth" aria-label="Chamber depth">
+      <div class="depth-head"><span>▲ Entrance</span><b id="depth-label"></b><span class="relic">The relic ◆</span></div>
+      <div class="depth-track" id="depth-track" role="radiogroup"></div>
+    </div>
+
+    <div class="strip" id="strip"></div>
+
+    <div class="console">
+      <div class="readouts">
+        <div class="readout"><label>Balance</label><output id="balance">—</output></div>
+        <div class="readout"><label>Net</label><output id="net">—</output></div>
+      </div>
+      <div class="betbox">
+        <div id="bets" class="bets"></div>
+        <div class="hint" id="hint"></div>
+      </div>
+      <div class="buttons">
+        <button id="random" class="small-btn" disabled>Random step</button>
+        <button id="action" class="action" disabled>…</button>
+      </div>
+    </div>
+
+    <footer class="session">
+      <span>Time <b id="clock">0:00</b></span>
+      <button id="topup" class="link">Top up +€1,000</button>
+      <button id="reset" class="link">Reset session</button>
+      <div class="legal">Play money only. RTP <span id="legal-rtp">97%</span>. A maths portfolio piece; no real-money gambling.</div>
+    </footer>
+  </section>
+
+  <aside class="stats" aria-label="Statistics">
+    <div class="tabs" id="tabs" role="tablist">
+      <button data-tab="play" role="tab">Play</button>
+      <button data-tab="journal" role="tab">Journal</button>
+      <button data-tab="fair" role="tab">Fair</button>
+      <button data-tab="operator" role="tab">Operator</button>
+    </div>
+    <div id="panel" class="panel"></div>
+  </aside>
+</main>
+
+<div id="toasts" class="toasts" aria-live="polite"></div>
+<div class="overlay" id="overlay" hidden><div class="modal" id="modal" role="dialog" aria-modal="true"></div></div>
+
+<script type="module" src="app.js?v=0.1.6"></script>
+</body>
+</html>

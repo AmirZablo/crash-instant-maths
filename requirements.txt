@@ -1,0 +1,3 @@
+numpy>=1.24
+scipy>=1.10        # simulator verdict (chi-square)
+pytest>=7

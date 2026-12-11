@@ -1,0 +1,20 @@
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+*/reports/
+crash/sim/crash_sim
+crash/sim/exposure_sim
+# crash guide: sources and full guide private (as in the slot); only the public notes are published
+crash/spec/guide/*
+!crash/spec/guide/design_notes.pdf
+mines/sim/mines_sim
+plinko/sim/plinko_sim
+# mines and plinko guides: as for crash, only the public design notes are published
+mines/spec/guide/*
+!mines/spec/guide/design_notes.pdf
+plinko/spec/guide/*
+!plinko/spec/guide/design_notes.pdf
+# working notes (design rounds, decisions, status) stay private, as in the slot
+DESIGN.md
+*/DESIGN.md

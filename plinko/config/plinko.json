@@ -1,0 +1,78 @@
+{
+  "game": "Hive Plinko",
+  "version": "0.1",
+  "_money": "All money amounts are integer cents; multipliers are integer cents (1.00x = 100).",
+  "rows_min": 8,
+  "rows_max": 16,
+  "rtp_percent_versions": [
+    95,
+    96,
+    97,
+    98,
+    99
+  ],
+  "rtp_percent_default": 97,
+  "bet_ladder_cents": [
+    100,
+    200,
+    500,
+    1000,
+    2000,
+    5000,
+    10000
+  ],
+  "_W": "Max win per ball. Each table allows only the ladder bets whose top payout fits under W; payouts are never cut.",
+  "max_win_cents": 2500000,
+  "_risk": "The published rule: m(z) = floor + c * (exp(gamma * |z|) - 1), z = (2k - n) / sqrt(n) the bucket's z-score; c makes the table return the paytable RTP; gamma is set once per risk level so that the 16-row table has the target standard deviation (one ball, in bets). Then friendly rounding and an exact integer adjustment in the centre buckets.",
+  "risks": {
+    "low": {
+      "floor_cents": 50,
+      "sd16": 1
+    },
+    "medium": {
+      "floor_cents": 30,
+      "sd16": 3
+    },
+    "high": {
+      "floor_cents": 20,
+      "sd16": 9
+    }
+  },
+  "_honey": "Honey jars: every ball adds bet * h_k honey to its bucket's jar. Jars by bucket rarity: royal (P < royal_below), gold (P < gold_below), wildflower (the rest). Each jar gets one third of budget_percent, shared equally by its buckets, so h_k = (budget/3) / (#buckets in the jar * P(k)). A jar is full when its honey reaches fill_units bets (sum of h); a full jar pays all its honey. To fund it, the paytable runs budget_percent points lower.",
+  "honey": {
+    "enabled": true,
+    "budget_percent": 1,
+    "royal_below": 0.01,
+    "gold_below": 0.1,
+    "fill_units": 5
+  },
+  "_population": "Assumed player population (no real data is public), for the exposure only: bet from bet_weights (aligned with bet_ladder_cents, as in crash and Mines), rows and risk from their weights; a bet above a table's max bet is placed at the max bet.",
+  "population": {
+    "sizes": {
+      "small": 50,
+      "medium": 500,
+      "large": 5000
+    },
+    "bet_weights": [
+      30,
+      25,
+      20,
+      12,
+      7,
+      4,
+      2
+    ],
+    "rows_weights": {
+      "8": 25,
+      "10": 10,
+      "12": 20,
+      "14": 10,
+      "16": 35
+    },
+    "risk_weights": {
+      "low": 35,
+      "medium": 40,
+      "high": 25
+    }
+  }
+}

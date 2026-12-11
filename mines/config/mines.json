@@ -1,0 +1,72 @@
+{
+  "game": "Relic Mines",
+  "subtitle": "The 24th Chamber",
+  "version": "0.1",
+  "_money": "All money amounts are integer cents; multipliers are exact rationals, shown rounded down to 0.01.",
+  "tiles": 25,
+  "mines_min": 1,
+  "mines_max": 24,
+  "rtp_percent_versions": [
+    95,
+    96,
+    97,
+    98,
+    99
+  ],
+  "rtp_percent_default": 97,
+  "bet_ladder_cents": [
+    100,
+    200,
+    500,
+    1000,
+    2000,
+    5000,
+    10000
+  ],
+  "_W": "Max win per bet. The bet is cashed out automatically once the next step could pay more than W; the payout is never cut.",
+  "max_win_cents": 2500000,
+  "journal": {
+    "_": "The explorer's journal: win at least threshold once at every mine count 1-24 (leave the chamber with >= 20x) and the full journal pays B x the smallest of the 24 medal bets. On by default; the operator can turn it off. To fund it, the paytable runs budget_percent points lower.",
+    "enabled": true,
+    "threshold_cents": 2000,
+    "budget_percent": 1
+  },
+  "_population": "Assumed player population (no real data is public), for the exposure only. Each player draws a bet from bet_weights (aligned with bet_ladder_cents, as in crash), a chamber from mines_weights and a target multiplier from target_weights (cents): the player stops at the first step whose shown multiplier reaches the target, or clears the floor if none does, and W can stop the bet earlier.",
+  "population": {
+    "sizes": {
+      "small": 50,
+      "medium": 500,
+      "large": 5000
+    },
+    "bet_weights": [
+      30,
+      25,
+      20,
+      12,
+      7,
+      4,
+      2
+    ],
+    "mines_weights": {
+      "1": 10,
+      "2": 8,
+      "3": 25,
+      "5": 20,
+      "7": 8,
+      "10": 12,
+      "15": 5,
+      "20": 4,
+      "24": 8
+    },
+    "target_weights": {
+      "150": 20,
+      "200": 25,
+      "300": 15,
+      "500": 15,
+      "1000": 12,
+      "2500": 8,
+      "10000": 4,
+      "100000": 1
+    }
+  }
+}

@@ -1,0 +1,121 @@
+{
+  "game": "Marathon Crash",
+  "version": "0.1",
+  "_money": "All money amounts are integer cents; multipliers are integer hundredths (cents of a multiplier).",
+  "rtp_percent_versions": [
+    95,
+    96,
+    97,
+    98,
+    99
+  ],
+  "rtp_percent_default": 97,
+  "hash_bits": 52,
+  "_demo_salt": "Demo only: the Bitcoin genesis block hash. A real deployment publishes the terminating hash first and then takes the hash of a Bitcoin block mined later (the seeding event).",
+  "demo_salt": "000000000019d6689c085ae165831e934ff763ae46a2a6c172b3f1b60a8ce26f",
+  "chain_length": 10000000,
+  "min_target_cents": 101,
+  "max_multiplier_cents": 4219500,
+  "max_win_cents": 4219500,
+  "round_payout_limit_cents": 25000000,
+  "_R": "R is calibrated per operator with the R calculator (python -m crash.maths.r_calculator) to the trigger rate below. The default value is the medium operator (500 players/round) with the base population.",
+  "R_target_trigger_rate": 1e-05,
+  "bet_ladder_cents": [
+    100,
+    200,
+    500,
+    1000,
+    2000,
+    5000,
+    10000
+  ],
+  "_rounding_study": "Bets below 1.00 are not offered: the floor to the cent would cost them up to 8 RTP points at low targets. They are reported only to show why.",
+  "rounding_study_bets_cents": [
+    10,
+    20,
+    50
+  ],
+  "growth_rate_per_s": 0.06,
+  "betting_window_s": 8,
+  "post_crash_pause_s": 3,
+  "_population": "Assumed player population (no real data is public); the report varies it. Players per round ~ Poisson(mean) for each operator size. Each player independently draws a bet from bet_weights (aligned with bet_ladder_cents) and a strategy: auto cash-out at a target from auto_targets, or manual, modelled as a target log-uniform on [manual_lo, manual_hi] (cents).",
+  "population": {
+    "sizes": {
+      "small": 50,
+      "medium": 500,
+      "large": 5000
+    },
+    "bet_weights": [
+      30,
+      25,
+      20,
+      12,
+      7,
+      4,
+      2
+    ],
+    "auto_share": 0.6,
+    "auto_targets": {
+      "120": 10,
+      "150": 20,
+      "200": 25,
+      "300": 12,
+      "500": 10,
+      "1000": 10,
+      "2000": 5,
+      "5000": 3,
+      "10000": 3,
+      "100000": 1.5,
+      "4219500": 0.5
+    },
+    "manual_lo": 110,
+    "manual_hi": 2000,
+    "variants": {
+      "base": {},
+      "cautious": {
+        "auto_targets": {
+          "110": 15,
+          "120": 20,
+          "150": 25,
+          "200": 25,
+          "300": 8,
+          "500": 5,
+          "1000": 2
+        },
+        "manual_hi": 500
+      },
+      "aggressive": {
+        "auto_share": 0.7,
+        "auto_targets": {
+          "200": 15,
+          "500": 15,
+          "1000": 20,
+          "5000": 15,
+          "10000": 15,
+          "100000": 10,
+          "1000000": 5,
+          "4219500": 5
+        },
+        "manual_hi": 10000
+      },
+      "whales": {
+        "bet_weights": [
+          15,
+          15,
+          15,
+          15,
+          15,
+          12,
+          13
+        ]
+      }
+    }
+  },
+  "streak_bonus": {
+    "_": "Training-block bonus (Round 5). On by default; the operator can turn it off. When on, the crash formula uses p = setting - budget_percent and the bonus returns up to budget_percent, so the stated RTP (the setting) is the return at optimal play.",
+    "enabled": true,
+    "n": 10,
+    "min_target_cents": 200,
+    "budget_percent": 1
+  }
+}
